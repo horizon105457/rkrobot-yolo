@@ -1,0 +1,26 @@
+name: ARM64 host checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install build tools
+        run: |
+          apt=(sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
+          "${apt[@]}" update
+          "${apt[@]}" install -y --no-install-recommends build-essential pkg-config \
+            libgstreamer-plugins-base1.0-dev libgstreamer1.0-dev
+      - name: Check host conversion and input handling
+        run: bash ci.sh check

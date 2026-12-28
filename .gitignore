@@ -1,0 +1,14 @@
+/rkrobot-yolo
+/tests/test-input-layout
+/debian/.debhelper/
+/debian/tmp/
+/debian/rkrobot-yolo/
+
+# Keep local model bundles and build products out of source releases.
+/bundles/
+*.onnx
+*.rknn
+*.rkllm
+*.safetensors
+*.deb
+__pycache__/

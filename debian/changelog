@@ -1,0 +1,44 @@
+rkrobot-yolo (0.2.5) noble; urgency=medium
+
+  * Compile optional metadata support against the CamIO ABI 3 headers.
+
+ -- RoboForge Build <build@roboforge.invalid>  Mon, 28 Dec 2026 03:00:00 +0000
+
+rkrobot-yolo (0.2.4) noble; urgency=medium
+
+  * License project-owned code under Apache-2.0. Keep vendor inputs separate.
+
+ -- RoboForge Build <build@roboforge.invalid>  Mon, 28 Dec 2026 01:52:53 +0000
+
+rkrobot-yolo (0.2.3) noble; urgency=medium
+
+  * Include source provenance and the GPL-3.0-or-later notice.
+
+ -- RoboForge Build <build@roboforge.invalid>  Sun, 27 Dec 2026 09:00:00 +0000
+
+rkrobot-yolo (0.2.2) noble; urgency=medium
+
+  * Build against RKNN 2.5.0 and require matching model manifests.
+
+ -- RoboForge Build <build@roboforge.invalid>  Sat, 26 Dec 2026 14:00:00 +0000
+
+rkrobot-yolo (0.2.1) noble; urgency=medium
+
+  * Include host conversion tools and offline checks in the source repository.
+  * Run offline checks before the ARM64 package and release workflow.
+
+ -- RoboForge Build <build@roboforge.invalid>  Mon, 21 Dec 2026 04:08:00 +0800
+
+rkrobot-yolo (0.2.0) unstable; urgency=medium
+
+  * Pull selected frames synchronously and reuse a single input tensor.
+  * Keep the newest selected sample and separate stride and sink drops.
+  * Preserve input indices and drain the last selected frame at EOS.
+
+ -- RoboForge Build <build@roboforge.invalid>  Thu, 17 Dec 2026 04:20:00 +0800
+
+rkrobot-yolo (0.1.0) unstable; urgency=medium
+
+  * GStreamer video input, runtime model selection and standalone image mode.
+
+ -- RoboForge Build <build@roboforge.invalid>  Tue, 15 Dec 2026 04:30:00 +0800

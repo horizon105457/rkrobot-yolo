@@ -1,0 +1,5 @@
+The detector derives from camera-yolo 3065d5172519e928be2317a74cb54785bd729ab8.
+The standalone detector at 02a01523a79930401d9d3aefb093ffb282075e1c
+was combined with the host conversion tools in commit 1b138906a8ddca2273ba5d9497f12c1d5ffef668.
+host-import.sha256 identifies the three host files at that import only.
+These revisions refer to the source history, not current release hashes.

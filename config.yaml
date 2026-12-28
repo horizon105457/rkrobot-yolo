@@ -1,0 +1,10 @@
+# Trusted GStreamer source fragment, without appsink.
+input:
+  pipeline: ""
+  frame_stride: 2
+  view: main
+model:
+  directory: /usr/share/roboforge/models/yolo
+  core: 2
+  conf: 0.25
+  iou: 0.45

@@ -1,0 +1,13 @@
+Source: camera-yolo 3065d5172519e928be2317a74cb54785bd729ab8
+
+License: Apache-2.0
+Original project code, including project-owned historical imports, is
+licensed under the Apache License, Version 2.0. You may use this software
+only in compliance with that license. It is provided on an "AS IS" basis,
+without warranties or conditions of any kind, unless required by law or
+agreed to in writing. See LICENSE in the source distribution or
+/usr/share/common-licenses/Apache-2.0 on Debian systems.
+
+The service requires separately installed RKNN 2.5.0 and librga 1.10.6.
+The package contains no vendor SDK, runtime or model. Third-party terms
+and model permissions must be reviewed separately.

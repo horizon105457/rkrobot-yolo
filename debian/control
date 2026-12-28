@@ -1,0 +1,17 @@
+Source: rkrobot-yolo
+Section: video
+Priority: optional
+Maintainer: RoboForge Build <build@roboforge.invalid>
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Build-Depends: debhelper-compat (= 13), pkg-config, libyaml-cpp-dev,
+ rkrobot-camera-dev, librkrobot-camera-api3,
+ libgstreamer-plugins-base1.0-dev, libgstreamer1.0-dev,
+ rockchip-rga-dev (>= 1.10.6), rockchip-rknn-dev (>= 2.5.0)
+
+Package: rkrobot-yolo
+Architecture: arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}, rockchip-rknn-runtime (>= 2.5.0),
+ rockchip-rga-runtime (>= 1.10.6),
+ gstreamer1.0-plugins-base, rockchip-npu-access
+Description: Native RK3588 YOLO detector for GStreamer video and RGB samples
