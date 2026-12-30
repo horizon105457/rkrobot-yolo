@@ -42,7 +42,7 @@ struct Config {
     std::vector<std::string> labels;
     int frame_stride = 2;
     std::string view = "main";
-    int core = 2;
+    int core;
     float conf = 0.25f;
     float iou = 0.45f;
 };
@@ -115,9 +115,29 @@ void check_rga(IM_STATUS status, const char *what)
         die(std::string("RGA ") + what + " failed: " + std::to_string(status));
 }
 
-Config load_config(const std::string &path)
+std::string model_platform()
+{
+    std::ifstream dt("/sys/firmware/devicetree/base/compatible", std::ios::binary);
+    std::string id, target;
+    while (std::getline(dt, id, '\0')) {
+        std::string candidate;
+        if (id == "rockchip,rk3576")
+            candidate = "rk3576";
+        else if (id == "rockchip,rk3588s" || id == "rockchip,rk3588")
+            candidate = "rk3588";
+        else
+            continue;
+        if (!target.empty() && target != candidate)
+            return {};
+        target = candidate;
+    }
+    return target;
+}
+
+Config load_config(const std::string &path, int cores)
 {
     Config cfg;
+    cfg.core = cores - 1;
     YAML::Node root;
     try {
         root = YAML::LoadFile(path);
@@ -154,8 +174,8 @@ Config load_config(const std::string &path)
         die("input.frame_stride must be 1 or 2");
     if (cfg.view != "main" && cfg.view != "left" && cfg.view != "right")
         die("input.view must be main, left or right");
-    if (cfg.core < 0 || cfg.core > 2)
-        die("model.core must be 0, 1 or 2");
+    if (cfg.core < 0 || cfg.core >= cores)
+        die("model.core is out of range for this NPU");
     if (!std::isfinite(cfg.conf) || cfg.conf < 0 || cfg.conf > 1 || !std::isfinite(cfg.iou) ||
         cfg.iou < 0 || cfg.iou > 1)
         die("model conf/iou must be finite and in [0,1]");
@@ -173,16 +193,16 @@ void print_config(const Config &c)
               << "iou=" << c.iou << std::endl;
 }
 
-std::vector<char> load_model(Config &cfg)
+std::vector<char> load_model(Config &cfg, const std::string &platform)
 {
     if (cfg.model.empty() || cfg.model.front() != '/')
         die("absolute model directory required");
     const auto manifest = YAML::LoadFile(cfg.model + "/manifest.json");
-    if (manifest["platform"].as<std::string>() != "rk3588" ||
+    if (manifest["platform"].as<std::string>() != platform ||
         manifest["runtime"].as<std::string>() != "2.5.0" ||
         manifest["dtype"].as<std::string>() != "fp16" || manifest["npu_cores"].as<int>() != 1 ||
         manifest["format"].as<std::string>() != "xywh-class-scores")
-        die("expected RK3588 RKNN 2.5.0 single-core FP16 xywh-class-scores");
+        die("expected matching platform and RKNN 2.5.0 single-core FP16 xywh-class-scores");
     cfg.labels = manifest["labels"].as<std::vector<std::string>>();
     if (cfg.labels.empty() || cfg.labels.size() > 4096 ||
         std::any_of(cfg.labels.begin(), cfg.labels.end(), [](const auto &label) {
@@ -778,8 +798,8 @@ class App
 
 static int cli_number(const std::string &value)
 {
-    if (value.size() != 1 || value[0] < '0' || value[0] > '2')
-        die("expected 0, 1 or 2");
+    if (value.size() != 1 || value[0] < '0' || value[0] > '9')
+        die("expected a single digit for frame stride or core");
     return value[0] - '0';
 }
 
@@ -794,7 +814,11 @@ int main(int argc, char **argv)
                 config_path = argv[i];
             }
         }
-        Config cfg = load_config(config_path);
+        const auto platform = model_platform();
+        if (platform.empty())
+            die("unsupported or missing device tree platform");
+        const int cores = platform == "rk3576" ? 2 : 3;
+        Config cfg = load_config(config_path, cores);
         bool print_only = false, check = false, explicit_pipeline = false;
         std::string image;
         for (int i = 1; i < argc; ++i) {
@@ -832,7 +856,7 @@ int main(int argc, char **argv)
         }
         if ((cfg.frame_stride != 1 && cfg.frame_stride != 2) ||
             (cfg.view != "main" && cfg.view != "left" && cfg.view != "right") || cfg.core < 0 ||
-            cfg.core > 2)
+            cfg.core >= cores)
             die("invalid CLI frame stride, view, or core");
         if (print_only + check + !image.empty() + explicit_pipeline > 1)
             die("choose one mode");
@@ -844,7 +868,7 @@ int main(int argc, char **argv)
             die("provide input.pipeline, --pipeline or --image");
         std::signal(SIGINT, signal_handler);
         std::signal(SIGTERM, signal_handler);
-        auto model = load_model(cfg);
+        auto model = load_model(cfg, platform);
         if (check) {
             std::cout << "Verified model.rknn, classes=" << cfg.labels.size() << std::endl;
             return 0;

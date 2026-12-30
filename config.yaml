@@ -5,6 +5,6 @@ input:
   view: main
 model:
   directory: /usr/share/roboforge/models/yolo
-  core: 2
+  # Omit core to use the last available NPU core.
   conf: 0.25
   iou: 0.45

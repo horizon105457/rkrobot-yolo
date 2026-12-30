@@ -36,7 +36,7 @@ def convert(args, model):
     check_shape(dimensions(image), dimensions(output), len(args.labels))
     rknn = RKNN()
     try:
-        checked(rknn.config, target_platform="rk3588", float_dtype="float16")
+        checked(rknn.config, target_platform=args.platform, float_dtype="float16")
         checked(rknn.load_onnx, model=str(args.source.resolve()))
         if args.dataset:
             checked(rknn.build, do_quantization=True, dataset=str(args.dataset.resolve()))
@@ -52,6 +52,7 @@ def main(argv=None):
     p.add_argument("source", type=Path, help="dense ONNX detector without NMS")
     p.add_argument("--labels", type=Path, required=True, help="one class per line, in head order")
     p.add_argument("--dataset", type=Path, help="experimental INT8 export only, not a runtime bundle")
+    p.add_argument("--platform", choices=("rk3588", "rk3576"), default="rk3588")
     p.add_argument("--name", required=True)
     p.add_argument("--revision", type=int, required=True)
     p.add_argument("--notice", type=Path, required=True)
@@ -84,7 +85,7 @@ def main(argv=None):
             for chunk in iter(lambda: stream.read(1 << 20), b""):
                 sha.update(chunk)
         manifest = {
-            "model": args.name, "revision": args.revision, "platform": "rk3588",
+            "model": args.name, "revision": args.revision, "platform": args.platform,
             "runtime": "2.5.0", "npu_cores": 1, "dtype": "fp16",
             "format": "xywh-class-scores", "labels": args.labels,
             "artifacts": {model.name: {"bytes": model.stat().st_size, "sha256": sha.hexdigest()}},

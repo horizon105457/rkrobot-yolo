@@ -1,5 +1,5 @@
 [Unit]
-Description=RK3588 object detection
+Description=RKNN object detection
 After=systemd-udev-trigger.service
 
 [Service]

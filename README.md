@@ -1,6 +1,12 @@
-# RKRobot YOLO for RK3588
+# RKRobot YOLO for RK3588 and RK3576
 
-This repository contains the RK3588 detector, model conversion tools and
+Use --platform rk3576 with host/convert.py for RK3576. The converter defaults
+to rk3588, including RK3588S. The service and --check read the running device
+tree and reject missing, unknown or incompatible targets before opening the NPU.
+For offline checks expose the target's NUL-separated compatible property under
+/sys/firmware/devicetree/base. RK3576 hardware execution remains unverified.
+
+This repository contains the RKNN detector, model conversion tools and
 Debian packaging. Products supply the model, labels, camera pipeline and
 downstream consumers separately.
 See [host conversion](host/README.md), [build checks](CI.md) and
@@ -99,7 +105,7 @@ Without producer metadata seq is the local input index, including skipped
 frames. The latest-frame policy also applies to finite streams.
 
 Select main for mono or left/right for side-by-side. Use --frame-stride 1 or 2
-and --core 0, 1 or 2. The pad probe selects frames before appsink, which
+and --core (0-1 on RK3576, 0-2 on RK3588). The default is the last core. The pad probe selects frames before appsink, which
 keeps only the newest selected frame. The main loop pulls one sample, prepares
 one reusable tensor, runs blocking RKNN inference, and emits the result.
 The source sample is released as soon as preprocessing no longer needs it.
