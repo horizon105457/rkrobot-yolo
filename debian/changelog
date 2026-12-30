@@ -1,3 +1,9 @@
+rkrobot-yolo (0.2.6) noble; urgency=medium
+
+  * Validate RK3576 and RK3588 targets and select the last NPU core.
+
+ -- RoboForge Build <build@roboforge.invalid>  Wed, 30 Dec 2026 18:35:00 +0000
+
 rkrobot-yolo (0.2.5) noble; urgency=medium
 
   * Compile optional metadata support against the CamIO ABI 3 headers.
